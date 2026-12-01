@@ -1,11 +1,17 @@
 # frozen_string_literal: true
 
+require 'etc'
 require 'json'
 require 'net/http'
 
 class RubyBench
   class MMTkDockerRunner < DockerRunner
     DATE_WINDOW = 7
+    MMTK_THREADS = [Etc.nprocessors / 2, 1].max
+
+    def execute(benchmark, opts:, category:, no_pinning:, warmup: nil)
+      super(benchmark, opts: opts, category: category, no_pinning: true, warmup: warmup)
+    end
 
     private
 
@@ -33,7 +39,7 @@ class RubyBench
     end
 
     def ruby_command(opts)
-      "env RUBY_GC_LIBRARY=mmtk ruby #{opts}"
+      "env RUBY_GC_LIBRARY=mmtk MMTK_THREADS=#{MMTK_THREADS} ruby #{opts}"
     end
   end
 end
